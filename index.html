@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DDRKY | From Darkness To Greatness</title>
+    <meta name="description" content="Découvrez l'univers streetwear DDRKY : vêtements, collections et commandes en ligne. From Darkness To Greatness.">
+    <meta name="theme-color" content="#080808">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.cdnfonts.com">
+    <link href="https://fonts.cdnfonts.com/css/gagalin" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .extra-section {
+            padding: 30px 25px 55px;
+        }
+
+        .extra-section h2,
+        .extra-section h3 {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .extra-card {
+            background: #fff;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid #eee;
+        }
+
+        .extra-input,
+        .extra-select,
+        .extra-section textarea {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0 16px;
+            border: 1px solid #ddd;
+            background: #fff;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .extra-button {
+            display: inline-block;
+            padding: 13px 20px;
+            border: none;
+            background: #080808;
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+            margin: 5px 3px 5px 0;
+        }
+
+        .extra-button.blue {
+            background: #315BEB;
+        }
+
+        .extra-button.light {
+            background: white;
+            color: #080808;
+            border: 1px solid #080808;
+        }
+
+        .extra-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .account-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .account-links a {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-weight: 700;
+        }
+
+        .payment-choice {
+            display: block;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+
+        .product-card {
+            border: 1px solid #eee;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: contain;
+            background: #f4f4f4;
+        }
+
+        .admin-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .admin-menu button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+        }
+
+        .admin-menu button.active {
+            background: #315BEB;
+            color: white;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        .table-scroll table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        .table-scroll th,
+        .table-scroll td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .follow-us {
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        .follow-us a {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 22px;
+            background: #080808;
+            color: white;
+            font-weight: 800;
+        }
+
+        .menu-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        .menu-group h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 15px;
+            margin: 0 0 5px;
+            color: #315BEB;
+        }
+
+        @media (max-width: 600px) {
+            .extra-section {
+                padding: 25px 13px 40px;
+            }
+
+            .extra-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =====================================================
+           DDRKY — FINITION DES ESPACES SECONDAIRES
+           ACCUEIL, BOUTIQUE et VISION restent inchangés.
+        ====================================================== */
+
+        :root {
+            --ddrky-black: #080808;
+            --ddrky-white: #ffffff;
+            --ddrky-blue: #315BEB;
+            --ddrky-muted: #707070;
+            --ddrky-line: #e8eaf0;
+            --ddrky-soft: #f6f7fa;
+        }
+
+        #secondary-space-nav {
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--ddrky-line);
+            background: var(--ddrky-white);
+            overflow-x: auto;
+        }
+
+        #secondary-space-nav:not([hidden]) {
+            display: flex;
+        }
+
+        #secondary-space-nav > span {
+            color: var(--ddrky-muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .13em;
+            white-space: nowrap;
+            margin-right: 8px;
+        }
+
+        #secondary-space-nav a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 0 13px;
+            border: 1px solid var(--ddrky-line);
+            border-radius: 3px;
+            color: var(--ddrky-black);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .04em;
+            white-space: nowrap;
+            transition: .2s ease;
+        }
+
+        #secondary-space-nav a:hover,
+        #secondary-space-nav a:focus-visible {
+            color: var(--ddrky-white);
+            background: var(--ddrky-blue);
+            border-color: var(--ddrky-blue);
+        }
+
+        .menu-dropdown {
+            z-index: 20;
+            padding: 18px;
+            border: 1px solid var(--ddrky-line);
+            border-top: 2px solid var(--ddrky-blue);
+            background: var(--ddrky-white);
+            box-shadow: 0 16px 40px rgba(8, 8, 8, .10);
+        }
+
+        .menu-group {
+            min-width: 210px;
+            padding: 10px 0 14px;
+        }
+
+        .menu-group a {
+            display: block;
+            padding: 11px 12px;
+            border-radius: 2px;
+            color: var(--ddrky-black);
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .menu-group a:hover {
+            color: var(--ddrky-blue);
+            background: var(--ddrky-soft);
+        }
+
+        .private-admin-link {
+            align-self: flex-end;
+            margin-top: 2px;
+            padding: 6px 8px !important;
+            color: var(--ddrky-muted) !important;
+            font-size: 10px !important;
+            font-weight: 500 !important;
+        }
+
+        .private-admin-link:hover,
+        .private-admin-link:focus-visible {
+            color: var(--ddrky-black) !important;
+            background: transparent !important;
+            text-decoration: underline;
+        }
+
+        /* Base commune des espaces secondaires */
+        #panier,
+        #commande,
+        #espace-client,
+        #inscription-client,
+        #inscription-pattern,
+        #espace-mannequin,
+        #espace-admin {
+            width: 100%;
+            min-height: 65vh;
+            padding: clamp(24px, 5vw, 64px) clamp(16px, 5vw, 72px);
+            background: #f8f9fc;
+            color: var(--ddrky-black);
+        }
+
+        #panier .section-title,
+        #commande .section-title,
+        #espace-client .section-title,
+        #inscription-client .section-title,
+        #inscription-pattern .section-title,
+        #espace-mannequin .section-title,
+        #espace-admin .section-title {
+            max-width: 1180px;
+            margin: 0 auto 28px;
+        }
+
+        #panier .extra-card,
+        #commande .extra-card,
+        #espace-client .extra-card,
+        #inscription-client .extra-card,
+        #inscription-pattern .extra-card,
+        #espace-mannequin .extra-card,
+        #espace-admin .extra-card {
+            max-width: 1180px;
+            margin: 0 auto 18px;
+            padding: clamp(20px, 3vw, 32px);
+            border: 1px solid var(--ddrky-line);
+            border-radius: 5px;
+            background: var(--ddrky-white);
+            box-shadow: 0 8px 26px rgba(8, 8, 8, .035);
+        }
+
+        #panier h3,
+        #commande h3,
+        #espace-client h3,
+        #inscription-client h3,
+        #inscription-pattern h3,
+        #espace-mannequin h3,
+        #espace-admin h3 {
+            margin: 0 0 16px;
+            color: var(--ddrky-black);
+            font-size: 15px;
+            letter-spacing: .025em;
+        }
+
+        #panier p,
+        #commande p,
+        #espace-client p,
+        #inscription-client p,
+        #inscription-pattern p,
+        #espace-mannequin p,
+        #espace-admin p {
+            color: #555b68;
+            line-height: 1.7;
+        }
+
+        #panier label,
+        #commande label,
+        #espace-client label,
+        #inscription-client label,
+        #inscription-pattern label,
+        #espace-mannequin label,
+        #espace-admin label {
+            display: block;
+            margin: 0 0 7px;
+            color: #333946;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        #panier .extra-input,
+        #commande .extra-input,
+        #espace-client .extra-input,
+        #inscription-client .extra-input,
+        #inscription-pattern .extra-input,
+        #espace-mannequin .extra-input,
+        #espace-admin .extra-input,
+        #commande .extra-select,
+        #espace-admin .extra-select,
+        #commande textarea {
+            min-height: 46px;
+            margin: 7px 0 18px;
+            padding: 12px 14px;
+            border: 1px solid #dfe2e9;
+            border-radius: 3px;
+            outline: none;
+            background: #fff;
+            color: var(--ddrky-black);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        #panier .extra-input:focus,
+        #commande .extra-input:focus,
+        #espace-client .extra-input:focus,
+        #inscription-client .extra-input:focus,
+        #inscription-pattern .extra-input:focus,
+        #espace-mannequin .extra-input:focus,
+        #espace-admin .extra-input:focus,
+        #commande .extra-select:focus,
+        #espace-admin .extra-select:focus {
+            border-color: var(--ddrky-blue);
+            box-shadow: 0 0 0 3px rgba(49, 91, 235, .10);
+        }
+
+        #panier .extra-button,
+        #commande .extra-button,
+        #espace-client .extra-button,
+        #inscription-client .extra-button,
+        #inscription-pattern .extra-button,
+        #espace-mannequin .extra-button,
+        #espace-admin .extra-button {
+            min-height: 44px;
+            padding: 12px 19px;
+            border: 1px solid var(--ddrky-black);
+            border-radius: 2px;
+            background: var(--ddrky-black);
+            color: var(--ddrky-white);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .055em;
+            transition: transform .2s ease, background .2s ease, border-color .2s ease;
+        }
+
+        #panier .extra-button:hover,
+        #commande .extra-button:hover,
+        #espace-client .extra-button:hover,
+        #inscription-client .extra-button:hover,
+        #inscription-pattern .extra-button:hover,
+        #espace-mannequin .extra-button:hover,
+        #espace-admin .extra-button:hover {
+            transform: translateY(-1px);
+            background: var(--ddrky-blue);
+            border-color: var(--ddrky-blue);
+        }
+
+        #panier .extra-button.blue,
+        #commande .extra-button.blue,
+        #espace-client .extra-button.blue,
+        #inscription-client .extra-button.blue,
+        #inscription-pattern .extra-button.blue,
+        #espace-mannequin .extra-button.blue,
+        #espace-admin .extra-button.blue {
+            background: var(--ddrky-blue);
+            border-color: var(--ddrky-blue);
+        }
+
+        #panier .extra-button.light,
+        #commande .extra-button.light,
+        #espace-client .extra-button.light,
+        #espace-mannequin .extra-button.light {
+            background: var(--ddrky-white);
+            color: var(--ddrky-black);
+            border-color: var(--ddrky-line);
+        }
+
+        /* Panier */
+        #panier > .extra-card {
+            max-width: 900px;
+        }
+
+        #cart-items {
+            padding: 8px 0 20px;
+        }
+
+        #cart-total {
+            display: flex;
+            justify-content: flex-end;
+            padding: 18px 0;
+            border-top: 1px solid var(--ddrky-line);
+        }
+
+        #cart-total h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        /* Commande : formulaire et résumé */
+        #order-form.checkout-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr);
+            align-items: start;
+            gap: 28px;
+            max-width: 1180px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        #order-form .checkout-main,
+        #order-form .checkout-aside {
+            min-width: 0;
+            padding: clamp(20px, 3vw, 30px);
+            border: 1px solid var(--ddrky-line);
+            border-radius: 5px;
+            background: var(--ddrky-white);
+            box-shadow: 0 8px 26px rgba(8, 8, 8, .035);
+        }
+
+        #order-form .checkout-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 20px;
+        }
+
+        #order-form .checkout-step > span {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            place-items: center;
+            border-radius: 50%;
+            background: #edf1ff;
+            color: var(--ddrky-blue);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        #order-form .checkout-step h3 {
+            margin: 0;
+        }
+
+        #order-form .checkout-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 16px;
+        }
+
+        #order-form .checkout-wide {
+            grid-column: 1 / -1;
+        }
+
+        #order-form .checkout-section {
+            margin-top: 26px;
+            padding-top: 24px;
+            border-top: 1px solid var(--ddrky-line);
+        }
+
+        #order-form .promo-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        #order-form .promo-row .extra-input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #order-form .checkout-aside {
+            position: sticky;
+            top: 20px;
+        }
+
+        #order-summary {
+            padding: 15px;
+            border: 1px solid var(--ddrky-line);
+            background: var(--ddrky-soft);
+        }
+
+        #order-summary-total {
+            padding-top: 12px;
+            border-top: 1px solid #dfe2e9;
+            color: var(--ddrky-black);
+            font-weight: 900;
+        }
+
+        #order-form .payment-choice {
+            border: 1px solid var(--ddrky-line);
+            border-radius: 3px;
+            background: var(--ddrky-white);
+            font-weight: 600;
+        }
+
+        #order-form .checkout-reminder {
+            margin-top: 18px;
+            padding: 15px;
+            border-left: 3px solid var(--ddrky-blue);
+            background: #f1f4ff;
+        }
+
+        #order-confirmation {
+            max-width: 900px;
+            margin: 22px auto;
+        }
+
+        /* Connexion et inscription */
+        #espace-client > .extra-card,
+        #espace-mannequin > .extra-card:first-of-type,
+        #espace-admin > #admin-login-panel,
+        #inscription-client > #client-register-form,
+        #inscription-pattern > #pattern-register-form {
+            max-width: 650px;
+        }
+
+        #client-account-status,
+        #pattern-account-status,
+        #pattern-discount-status,
+        #promo-status,
+        #location-status {
+            font-size: 13px;
+        }
+
+        /* Espace Pattern */
+        #espace-mannequin .extra-grid {
+            max-width: 1180px;
+            margin: 0 auto 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #espace-mannequin .extra-grid .extra-card {
+            margin: 0;
+        }
+
+        #model-code {
+            display: inline-block;
+            padding: 12px 16px;
+            border: 1px dashed var(--ddrky-blue);
+            background: #f1f4ff;
+            color: var(--ddrky-blue);
+            font-weight: 900;
+            letter-spacing: .08em;
+        }
+
+        #model-sales,
+        #model-commissions {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--ddrky-blue);
+        }
+
+        /* Administration */
+        #admin-content > .extra-card:first-child {
+            max-width: 1180px;
+        }
+
+        #admin-content .admin-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 18px 0 22px;
+        }
+
+        #admin-content .admin-metric {
+            min-width: 0;
+            padding: 18px;
+            border: 1px solid var(--ddrky-line);
+            border-radius: 4px;
+            background: var(--ddrky-soft);
+        }
+
+        #admin-content .admin-metric span,
+        #admin-content .admin-metric small {
+            display: block;
+            color: var(--ddrky-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        #admin-content .admin-metric strong {
+            display: block;
+            margin: 10px 0 6px;
+            color: var(--ddrky-blue);
+            font-size: clamp(20px, 2.5vw, 28px);
+            font-weight: 900;
+        }
+
+        #admin-content .admin-menu {
+            max-width: 1180px;
+            margin: 0 auto 16px;
+            padding: 8px;
+            border: 1px solid var(--ddrky-line);
+            background: var(--ddrky-white);
+        }
+
+        #admin-content .admin-menu button {
+            min-height: 40px;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            color: var(--ddrky-black);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .04em;
+        }
+
+        #admin-content .admin-menu button.active {
+            border-color: var(--ddrky-blue);
+            background: var(--ddrky-blue);
+            color: var(--ddrky-white);
+        }
+
+        #admin-content > .extra-card:not(:first-child) {
+            max-width: 1180px;
+        }
+
+        #admin-product-list,
+        #admin-order-list,
+        #admin-client-list,
+        #admin-pattern-request-list,
+        #admin-pattern-list {
+            overflow-x: auto;
+        }
+
+        #admin-content .table-scroll table {
+            min-width: 620px;
+        }
+
+        /* Accessibilité et petits écrans */
+        #panier button:focus-visible,
+        #commande button:focus-visible,
+        #espace-client button:focus-visible,
+        #inscription-client button:focus-visible,
+        #inscription-pattern button:focus-visible,
+        #espace-mannequin button:focus-visible,
+        #espace-admin button:focus-visible,
+        #secondary-space-nav a:focus-visible {
+            outline: 3px solid rgba(49, 91, 235, .28);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 800px) {
+            #order-form.checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            #order-form .checkout-aside {
+                position: static;
+            }
+
+            #admin-content .admin-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            #panier,
+            #commande,
+            #espace-client,
+            #inscription-client,
+            #inscription-pattern,
+            #espace-mannequin,
+            #espace-admin {
+                padding: 28px 13px 40px;
+            }
+
+            #order-form .checkout-fields,
+            #espace-mannequin .extra-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #order-form .promo-row {
+                flex-direction: column;
+            }
+
+            #order-form .promo-row .extra-button {
+                width: 100%;
+            }
+
+            #admin-content .admin-metrics {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            #admin-content .admin-menu {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #admin-content .admin-menu button {
+                width: 100%;
+            }
+
+            #secondary-space-nav {
+                padding: 10px 12px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="site-container">
+
+    <!-- EN-TÊTE -->
+    <header class="header">
+
+        <div class="header-top">
+
+            <div class="brand-area">
+                <a href="#accueil" class="brand"
+                   onclick="showMainPage('accueil')">
+                    <img src="logo.jpeg" alt="Logo DDRKY">
+                </a>
+
+                <p class="brand-slogan">FROM DARKNESS TO GREATNESS</p>
+            </div>
+
+            <div class="header-icons">
+
+                <button class="icon-button search-button"
+                        aria-label="Rechercher"
+                        onclick="toggleSearch()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="7.2"></circle>
+                        <path d="m16.2 16.2 5 5"></path>
+                    </svg>
+                </button>
+
+                <a href="#panier"
+                   class="icon-button cart-button"
+                   aria-label="Voir le panier"
+                   onclick="showPage('panier')">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 3h2l2.2 12.2a2 2 0 0 0 2 1.8h8.7a2 2 0 0 0 2-1.6L22 7H6"></path>
+                        <path d="M9 21h.01M18 21h.01"></path>
+                        <path d="M8 10h12M10 7v6M15 7v6"></path>
+                    </svg>
+                    <span id="cart-count">0</span>
+                </a>
+
+                <button class="icon-button menu-button"
+                        aria-label="Ouvrir le menu"
+                        onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- RECHERCHE -->
+        <div class="search-area" id="search-area">
+            <input type="search"
+                   id="site-search"
+                   placeholder="Rechercher un article ou une page...">
+
+            <button onclick="searchProducts()">RECHERCHER</button>
+        </div>
+
+        <!-- NAVIGATION PRINCIPALE -->
+        <div class="header-navigation">
+            <nav class="navigation">
+                <a href="#accueil"
+                   data-page="accueil"
+                   onclick="showMainPage('accueil')">ACCUEIL</a>
+                <a href="#boutique"
+                   data-page="boutique"
+                   onclick="showMainPage('boutique')">BOUTIQUE</a>
+                <a href="#vision"
+                   data-page="vision"
+                   onclick="showMainPage('vision')">VISION</a>
+            </nav>
+        </div>
+
+        <!-- MENU SECONDAIRE -->
+        <div class="menu-dropdown" id="menu-dropdown" hidden>
+
+            <div class="menu-group">
+                <h3>SE CONNECTER</h3>
+
+                <a href="#espace-client"
+                   onclick="showPage('espace-client')">
+                    COMPTE CLIENT
+                </a>
+
+                <a href="#espace-mannequin"
+                   onclick="showPage('espace-mannequin')">
+                    COMPTE PATTERN
+                </a>
+
+            </div>
+
+            <div class="menu-group">
+                <h3>S'INSCRIRE</h3>
+
+                <a href="#inscription-client"
+                   onclick="showPage('inscription-client')">
+                    CRÉER UN COMPTE CLIENT
+                </a>
+
+                <a href="#inscription-pattern"
+                   onclick="showPage('inscription-pattern')">
+                    CRÉER UN COMPTE PATTERN
+                </a>
+            </div>
+
+            <a class="private-admin-link"
+               href="#espace-admin"
+               onclick="showPage('espace-admin')">
+                ADMIN
+            </a>
+
+        </div>
+
+    </header>
+
+    <nav id="secondary-space-nav"
+         class="secondary-space-nav"
+         aria-label="Navigation des espaces DDRKY"
+         hidden>
+        <span>ESPACES DDRKY</span>
+        <a href="#panier"
+           data-secondary-page="panier"
+           onclick="showPage('panier')">PANIER</a>
+        <a href="#commande"
+           data-secondary-page="commande"
+           onclick="showPage('commande')">COMMANDE</a>
+        <a href="#espace-client"
+           data-secondary-page="espace-client"
+           onclick="showPage('espace-client')">CLIENT</a>
+        <a href="#espace-mannequin"
+           data-secondary-page="espace-mannequin"
+           onclick="showPage('espace-mannequin')">PATTERN</a>
+    </nav>
+    <main aria-label="Contenu principal DDRKY">
+
+        <!-- ACCUEIL -->
+        <section class="home"
+                 id="accueil"
+                 aria-label="Accueil DDRKY House et articles récents">
+
+            <div class="hero-image">
+                <img src="shoting-1.jpeg"
+                     alt="Bienvenue dans l'univers DDRKY">
+
+                <div class="hero-title">
+                    WELCOME DDRKY HOUSE
+                </div>
+                <a class="hero-cta"
+                   href="#boutique"
+                   onclick="showMainPage('boutique')">DÉCOUVRIR LA COLLECTION</a>
+            </div>
+
+            <!-- ARTICLES RÉCENTS -->
+            <section class="recent-products" id="articles-recents">
+
+                <div class="section-title">
+                    <span class="title-line"></span>
+                    <h2>ARTICLES RÉCENTS</h2>
+                    <span class="title-line"></span>
+                </div>
+
+                <div class="recent-product-list" id="recent-product-list">
+                </div>
+            </section>
+        </section>
+
+        <!-- BOUTIQUE -->
+        <section class="shop"
+                 id="boutique"
+                 aria-label="Boutique DDRKY"
+                 hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>NOTRE BOUTIQUE</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <!-- FILTRES -->
+            <div class="extra-card">
+                <h3>RECHERCHER UN ARTICLE</h3>
+
+                <input class="extra-input"
+                       type="search"
+                       id="catalog-search"
+                       placeholder="Nom du produit..."
+                       oninput="filterProducts()">
+
+                <select class="extra-select"
+                        id="category-filter"
+                        onchange="filterProducts()">
+                    <option value="">Toutes les catégories</option>
+                    <option value="tshirt">T-shirts</option>
+                    <option value="oversize">Oversize</option>
+                    <option value="jogging">Jogging</option>
+                    <option value="jean">Jeans</option>
+                    <option value="pull">Pulls</option>
+                    <option value="cargo">Cargos</option>
+                    <option value="cagoule">Cagoules</option>
+                    <option value="pantalon">Pantalons</option>
+                    <option value="accessoire">Accessoires</option>
+                </select>
+
+                <select class="extra-select"
+                        id="price-filter"
+                        onchange="filterProducts()">
+                    <option value="">Tous les prix</option>
+                    <option value="5000">Jusqu'à 5 000 FCFA</option>
+                    <option value="10000">Jusqu'à 10 000 FCFA</option>
+                    <option value="20000">Jusqu'à 20 000 FCFA</option>
+                </select>
+
+                <select class="extra-select"
+                        id="size-filter"
+                        aria-label="Filtrer par taille"
+                        onchange="filterProducts()">
+                    <option value="">Toutes les tailles</option>
+                </select>
+
+                <select class="extra-select"
+                        id="color-filter"
+                        aria-label="Filtrer par couleur"
+                        onchange="filterProducts()">
+                    <option value="">Toutes les couleurs</option>
+                </select>
+            </div>
+
+            <div class="shop-products" id="product-catalog">
+            </div>
+            <p id="product-catalog-status" role="status">
+                Chargement des articles...
+            </p>
+            <p id="no-products-message" hidden>
+                Aucun article ne correspond à votre recherche.
+            </p>
+        </section>
+
+        <!-- PANIER -->
+        <section class="extra-section secondary-page" id="panier" hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>MON PANIER</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <div class="extra-card">
+                <div id="cart-items">
+                    <p>Votre panier est actuellement vide.</p>
+                </div>
+
+                <div id="cart-total">
+                    <h3>Total : 0 FCFA</h3>
+                </div>
+
+                <button class="extra-button blue"
+                        onclick="goToCheckout()">
+                    PASSER LA COMMANDE
+                </button>
+                <button class="extra-button light"
+                        type="button"
+                        onclick="showMainPage('boutique')">
+                    CONTINUER MES ACHATS
+                </button>
+            </div>
+
+        </section>
+
+        <!-- COMMANDE -->
+        <section class="extra-section secondary-page" id="commande" hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>FINALISER MA COMMANDE</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <form id="order-form"
+                  class="extra-card checkout-layout"
+                  onsubmit="submitOrder(event)">
+
+                <div class="checkout-main">
+                    <div class="checkout-step">
+                        <span>01</span>
+                        <h3>Informations de livraison</h3>
+                    </div>
+
+                    <div class="checkout-fields">
+                        <label for="customer-name">
+                            Nom complet
+                            <input class="extra-input"
+                                   type="text"
+                                   id="customer-name"
+                                   name="name"
+                                   placeholder="Votre nom complet"
+                                   required>
+                        </label>
+
+                        <label for="customer-phone">
+                            Numéro de téléphone
+                            <input class="extra-input"
+                                   type="tel"
+                                   id="customer-phone"
+                                   name="phone"
+                                   placeholder="Votre numéro de téléphone"
+                                   required>
+                        </label>
+
+                        <label class="checkout-wide" for="customer-address">
+                            Adresse de livraison
+                            <input class="extra-input"
+                                   type="text"
+                                   id="customer-address"
+                                   name="address"
+                                   placeholder="Quartier, rue ou repère"
+                                   required>
+                        </label>
+                    </div>
+
+                    <section class="checkout-section">
+                        <div class="checkout-step">
+                            <span>02</span>
+                            <h3>Code promotionnel</h3>
+                        </div>
+                        <div class="promo-row">
+                            <input class="extra-input"
+                                   type="text"
+                                   id="order-promo-code"
+                                   placeholder="Saisir un code DDRKY">
+                            <button type="button"
+                                    class="extra-button"
+                                    onclick="applyPromoCode()">
+                                APPLIQUER
+                            </button>
+                        </div>
+                        <p id="promo-status" aria-live="polite"></p>
+                    </section>
+
+                    <section class="checkout-section">
+                        <div class="checkout-step">
+                            <span>03</span>
+                            <h3>Repère de livraison</h3>
+                        </div>
+                        <div class="delivery-location-intro">
+                            <img src="livraison.jpeg"
+                                 alt="Repère de localisation sur une carte">
+                            <p>
+                                Partagez votre position pour aider notre équipe à
+                                vous retrouver lors de la livraison.
+                            </p>
+                        </div>
+                        <input type="hidden" id="customer-latitude">
+                        <input type="hidden" id="customer-longitude">
+                        <button type="button"
+                                class="extra-button"
+                                onclick="getCustomerLocation()">
+                            PARTAGER MA POSITION
+                        </button>
+                        <p id="location-status">Aucune localisation partagée.</p>
+                        <p id="delivery-estimate-status" aria-live="polite">
+                            Partagez votre position pour estimer les frais.
+                        </p>
+                    </section>
+
+                    <button type="submit" class="extra-button blue">
+                        CONTINUER MA COMMANDE
+                    </button>
+                    <p id="order-submit-status" role="alert" hidden></p>
+                </div>
+
+                <aside class="checkout-aside">
+                    <div class="checkout-step">
+                        <span>04</span>
+                        <h3>Récapitulatif</h3>
+                    </div>
+                    <div id="order-summary" class="checkout-summary">
+                        <div id="order-summary-items"></div>
+                        <p id="order-summary-delivery">
+                            Livraison estimée : en attente de position
+                        </p>
+                        <p id="order-summary-total">Total : 0 FCFA</p>
+                    </div>
+
+                    <div class="checkout-section">
+                        <h3>Moyen de paiement</h3>
+                        <label class="payment-choice">
+                            <input type="radio"
+                                   name="payment"
+                                   value="Orange Money"
+                                   required>
+                            <img src="orange-money.jpeg" alt="Orange Money">
+                            <span>Orange Money</span>
+                        </label>
+                        <label class="payment-choice">
+                            <input type="radio"
+                                   name="payment"
+                                   value="Moov Money"
+                                   required>
+                            <img src="moov-money.jpeg" alt="Moov Money">
+                            <span>Moov Money</span>
+                        </label>
+                    </div>
+
+                    <div class="checkout-reminder">
+                        <strong>PAIEMENT APRÈS CONFIRMATION</strong>
+                        <p>
+                            Attendez la confirmation des frais par WhatsApp
+                            avant d’effectuer le paiement.
+                        </p>
+                    </div>
+                </aside>
+
+            </form>
+
+            <div class="extra-card" id="order-confirmation" hidden aria-live="polite">
+                <h3>COMMANDE ENREGISTRÉE</h3>
+                <p>Référence : <strong id="order-confirmation-reference"></strong></p>
+                <p id="order-confirmation-total"></p>
+                <p id="order-confirmation-estimate" hidden></p>
+                <p>
+                    DDRKY vous confirmera les frais de livraison sur WhatsApp.
+                    N’effectuez pas encore le paiement. Le suivi et l’envoi de
+                    votre capture se feront dans cette conversation.
+                </p>
+                <a class="extra-button blue"
+                   id="order-confirmation-whatsapp"
+                   href="#"
+                   rel="noopener noreferrer"
+                   target="_blank">
+                    CONTINUER SUR WHATSAPP
+                </a>
+            </div>
+
+        </section>
+
+        <!-- ESPACE CLIENT -->
+        <section class="extra-section secondary-page" id="espace-client" hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>MON ESPACE CLIENT</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <div class="extra-card">
+                <h3>CONNEXION CLIENT</h3>
+                <form id="client-login-form">
+                    <label for="client-login-phone">Téléphone enregistré</label>
+                    <input class="extra-input"
+                           type="tel"
+                           id="client-login-phone"
+                           name="phone"
+                           placeholder="Votre numéro"
+                           required>
+                    <label for="client-login-email">Adresse e-mail</label>
+                    <input class="extra-input"
+                           type="email"
+                           id="client-login-email"
+                           name="email"
+                           placeholder="Votre adresse e-mail"
+                           required>
+                    <button class="extra-button blue" type="submit">
+                        CONSULTER MON COMPTE
+                    </button>
+                    <button class="extra-button light"
+                            type="button"
+                            onclick="logoutAccount('client')"
+                            id="client-logout-button"
+                            hidden>
+                        SE DÉCONNECTER
+                    </button>
+                </form>
+                <p id="client-account-status" aria-live="polite">
+                    Connectez-vous avec les coordonnées utilisées à l'inscription.
+                </p>
+            </div>
+
+            <div class="extra-card">
+                <p>
+                    La commande peut être passée sans compte. Pour le suivi,
+                    les frais de livraison et l’envoi d’une capture de paiement,
+                    contactez DDRKY sur WhatsApp.
+                </p>
+                <a class="extra-button blue"
+                   href="https://wa.me/22672490275"
+                   rel="noopener noreferrer"
+                   target="_blank">
+                    CONTACTER DDRKY SUR WHATSAPP
+                </a>
+            </div>
+
+        </section>
+
+        <!-- INSCRIPTION CLIENT -->
+        <section class="extra-section secondary-page" id="inscription-client" hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>CRÉER UN COMPTE CLIENT</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <form class="extra-card" id="client-register-form">
+
+                <h3>MES INFORMATIONS</h3>
+
+                <label for="client-register-name">Nom complet</label>
+                <input class="extra-input"
+                       type="text"
+                       id="client-register-name"
+                       name="name"
+                       placeholder="Votre nom complet"
+                       required>
+
+                <label for="client-register-phone">Téléphone</label>
+                <input class="extra-input"
+                       type="tel"
+                       id="client-register-phone"
+                       name="phone"
+                       placeholder="Votre numéro"
+                       required>
+
+                <label for="client-register-email">Adresse e-mail</label>
+                <input class="extra-input"
+                       type="email"
+                       id="client-register-email"
+                       name="email"
+                       placeholder="Votre adresse e-mail"
+                       required>
+
+                <button type="submit" class="extra-button blue">
+                    CRÉER MON COMPTE
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- INSCRIPTION PATTERN -->
+        <section class="extra-section secondary-page" id="inscription-pattern" hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>DEVENIR PATTERN DDRKY</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <form class="extra-card" id="pattern-register-form">
+
+                <h3>MES INFORMATIONS</h3>
+
+                <label for="pattern-register-name">Nom complet</label>
+                <input class="extra-input"
+                       type="text"
+                       id="pattern-register-name"
+                       name="name"
+                       placeholder="Votre nom complet"
+                       required>
+
+                <label for="pattern-register-phone">Téléphone</label>
+                <input class="extra-input"
+                       type="tel"
+                       id="pattern-register-phone"
+                       name="phone"
+                       placeholder="Votre numéro"
+                       required>
+
+                <label for="pattern-register-email">Adresse e-mail</label>
+                <input class="extra-input"
+                       type="email"
+                       id="pattern-register-email"
+                       name="email"
+                       placeholder="Votre adresse e-mail"
+                       required>
+
+                <label for="pattern-register-discount">
+                    Réduction client par article (0 à 1 000 FCFA)
+                </label>
+                <input class="extra-input"
+                       type="number"
+                       id="pattern-register-discount"
+                       name="pattern_discount"
+                       min="0"
+                       max="1000"
+                       value="1000"
+                       step="1"
+                       required>
+
+                <p>
+                    Un code unique sera généré à votre inscription et activé
+                    après validation par DDRKY. Votre commission par article
+                    correspond au solde des 1 000 FCFA après la réduction client.
+                </p>
+
+                <button type="submit" class="extra-button blue">
+                    ENVOYER MA DEMANDE
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- ESPACE PATTERN -->
+        <section class="extra-section secondary-page" id="espace-mannequin" hidden>
+
+            <header class="admin-patterns-heading pattern-space-heading">
+                <p>AMBASSADEURS DDRKY</p>
+                <h2>ESPACE PATTERN</h2>
+                <span>Suivez votre code, vos ventes et vos commissions.</span>
+            </header>
+
+            <div class="pattern-dashboard-shell">
+                <aside class="pattern-dashboard-sidebar"
+                       aria-label="Navigation de l’espace Pattern">
+                    <div class="pattern-dashboard-brand">
+                        <span>DDR</span>
+                        <div>
+                            <strong>DDRKY</strong>
+                            <small>ESPACE PATTERN</small>
+                        </div>
+                    </div>
+
+                    <nav class="pattern-dashboard-nav"
+                         aria-label="Sections du tableau de bord Pattern">
+                        <a href="#pattern-overview">Tableau de bord</a>
+                        <a href="#pattern-code-section">Code & réductions</a>
+                    </nav>
+
+                    <div class="extra-card pattern-account-card">
+                        <h3>MON COMPTE</h3>
+                        <form id="pattern-login-form">
+                            <label for="pattern-login-phone">Téléphone enregistré</label>
+                            <input class="extra-input"
+                                   type="tel"
+                                   id="pattern-login-phone"
+                                   name="phone"
+                                   placeholder="Votre numéro"
+                                   required>
+                            <label for="pattern-login-email">Adresse e-mail</label>
+                            <input class="extra-input"
+                                   type="email"
+                                   id="pattern-login-email"
+                                   name="email"
+                                   placeholder="Votre adresse e-mail"
+                                   required>
+                            <button class="extra-button blue" type="submit">
+                                ACCÉDER À MON ESPACE
+                            </button>
+                            <button class="extra-button light"
+                                    type="button"
+                                    onclick="logoutAccount('pattern')"
+                                    id="pattern-logout-button"
+                                    hidden>
+                                SE DÉCONNECTER
+                            </button>
+                        </form>
+                        <p id="pattern-account-status" aria-live="polite">
+                            Connectez-vous avec les coordonnées utilisées à l'inscription.
+                        </p>
+                    </div>
+                </aside>
+
+                <div class="pattern-dashboard-main">
+                    <section class="extra-grid pattern-metrics-grid"
+                             id="pattern-overview"
+                             aria-label="Mes performances">
+                        <div class="extra-card">
+                            <h3>MES VENTES</h3>
+                            <p id="model-sales">0</p>
+                        </div>
+                        <div class="extra-card">
+                            <h3>MES COMMISSIONS</h3>
+                            <p id="model-commissions">À définir par DDRKY</p>
+                        </div>
+                    </section>
+
+                    <section class="pattern-details-grid"
+                             id="pattern-code-section"
+                             aria-label="Mon code et mes réductions">
+                        <div class="extra-card pattern-code-card">
+                            <h3>MON CODE DDRKY</h3>
+                            <p id="model-code">Votre code personnel apparaîtra ici.</p>
+                            <button class="extra-button blue"
+                                    type="button"
+                                    id="pattern-copy-code-button"
+                                    onclick="copyPatternCode()"
+                                    hidden>
+                                COPIER MON CODE
+                            </button>
+                            <p id="pattern-copy-code-status"
+                               class="pattern-copy-code-status"
+                               aria-live="polite"
+                               hidden></p>
+                            <div id="pattern-discount-controls" hidden>
+                                <label for="pattern-discount-per-item">
+                                    Réduction client par article (maximum 1 000 FCFA)
+                                </label>
+                                <input class="extra-input"
+                                       type="number"
+                                       id="pattern-discount-per-item"
+                                       min="0"
+                                       max="1000"
+                                       step="1"
+                                       required>
+                                <button class="extra-button blue"
+                                        type="button"
+                                        onclick="savePatternDiscount()">
+                                    ENREGISTRER MA RÉDUCTION
+                                </button>
+                                <p id="pattern-discount-status" aria-live="polite"></p>
+                            </div>
+                        </div>
+
+                        <div class="extra-card pattern-discounts-card">
+                            <h3>MES RÉDUCTIONS</h3>
+                            <p id="model-discounts">
+                                Vos réductions seront affichées ici.
+                            </p>
+                        </div>
+                    </section>
+
+                    <div class="pattern-activity-grid">
+                        <section class="extra-card" id="pattern-withdrawal-card" hidden>
+                            <h3>DEMANDER UN RETRAIT</h3>
+                            <p>Solde disponible : <strong id="pattern-withdrawal-balance">0 FCFA</strong></p>
+                            <form id="pattern-withdrawal-form">
+                                <label for="pattern-withdrawal-amount">Montant à retirer (FCFA)</label>
+                                <input class="extra-input"
+                                       type="number"
+                                       id="pattern-withdrawal-amount"
+                                       name="amount"
+                                       min="1"
+                                       step="1"
+                                       required>
+                                <label for="pattern-withdrawal-method">Moyen de paiement</label>
+                                <select class="extra-select"
+                                        id="pattern-withdrawal-method"
+                                        name="method"
+                                        required>
+                                    <option value="orange_money">Orange Money</option>
+                                    <option value="moov_money">Moov Money</option>
+                                </select>
+                                <label for="pattern-withdrawal-phone">Numéro à créditer</label>
+                                <input class="extra-input"
+                                       type="tel"
+                                       id="pattern-withdrawal-phone"
+                                       name="phone"
+                                       autocomplete="tel"
+                                       placeholder="Ex. 70 00 00 00"
+                                       required>
+                                <button class="extra-button blue" type="submit">
+                                    ENVOYER LA DEMANDE
+                                </button>
+                                <p id="pattern-withdrawal-status" aria-live="polite"></p>
+                            </form>
+                            <h3>HISTORIQUE DES RETRAITS</h3>
+                            <div id="pattern-withdrawal-history">
+                                Aucun retrait demandé.
+                            </div>
+                        </section>
+
+                        <section class="extra-card" id="pattern-monthly-ranking"
+                                 aria-label="Classement mensuel des Patterns" hidden>
+                            <h3>CLASSEMENT DES PATTERNS PAR MOIS</h3>
+                            <p>Les résultats mensuels apparaîtront ici.</p>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ESPACE ADMIN -->
+        <section class="extra-section secondary-page" id="espace-admin" hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>ADMINISTRATION DDRKY</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <div class="extra-card" id="admin-login-panel">
+                <h3>GESTION LOCALE DE LA DÉMO</h3>
+                <p>
+                    Les données restent dans ce navigateur. Cet espace local
+                    n’est pas sécurisé et ne doit pas servir à gérer de vraies
+                    commandes.
+                </p>
+                <button class="extra-button blue" type="button"
+                        onclick="loginAdmin(event)">
+                    OUVRIR LA GESTION LOCALE
+                </button>
+            </div>
+
+            <div id="admin-content" hidden>
+            <div class="admin-dashboard-shell">
+                <aside class="admin-dashboard-sidebar" aria-label="Navigation du tableau de bord">
+                    <button class="admin-sidebar-logo" type="button" onclick="showAdminPanel('admin-overview', this)" aria-label="Tableau de bord DDRKY">
+                        DDR
+                    </button>
+                    <button class="admin-sidebar-button active" type="button" onclick="showAdminPanel('admin-overview', this)" aria-label="Tableau de bord">
+                        <span aria-hidden="true">⌂</span>
+                    </button>
+                    <button class="admin-sidebar-button" type="button" onclick="showAdminPanel('admin-orders', this)" aria-label="Commandes">
+                        <span aria-hidden="true">▣</span>
+                    </button>
+                    <button class="admin-sidebar-button" type="button" onclick="showAdminPanel('admin-products', this)" aria-label="Produits">
+                        <span aria-hidden="true">▱</span>
+                    </button>
+                    <button class="admin-sidebar-button" type="button" onclick="showAdminPanel('admin-clients', this)" aria-label="Clients">
+                        <span aria-hidden="true">♙</span>
+                    </button>
+                    <button class="admin-sidebar-button" type="button" onclick="showAdminPanel('admin-patterns', this)" aria-label="Comptes Pattern">
+                        <span aria-hidden="true">P</span>
+                    </button>
+                    <button class="admin-sidebar-button" type="button" onclick="logoutAdmin()" aria-label="Déconnexion">
+                        <span aria-hidden="true">⏻</span>
+                    </button>
+                </aside>
+
+                <div class="admin-dashboard-main">
+                    <header class="admin-dashboard-header">
+                        <div class="admin-brand-lockup">
+                            <img src="logo.jpeg" alt="DDRKY">
+                            <strong>DDRKY HOUSE</strong>
+                        </div>
+                        <label class="admin-search">
+                            <span>Rechercher</span>
+                            <input type="search" id="admin-dashboard-search" placeholder="Produit, commande ou client" oninput="filterAdminDashboard(this.value)">
+                            <b aria-hidden="true">⌕</b>
+                        </label>
+                    </header>
+
+                    <div id="admin-overview" class="admin-overview">
+                        <section class="admin-top-metrics" aria-label="Indicateurs principaux">
+                            <article class="admin-metric admin-blue-metric">
+                                <span aria-hidden="true" class="admin-metric-icon">◉</span>
+                                <div>
+                                    <p>Volume d’articles vendus</p>
+                                    <strong id="admin-monthly-items">0</strong>
+                                </div>
+                            </article>
+                            <article class="admin-metric admin-blue-metric">
+                                <span aria-hidden="true" class="admin-metric-icon">◇</span>
+                                <div>
+                                    <p>Volume de commandes</p>
+                                    <strong id="admin-monthly-orders">0</strong>
+                                </div>
+                            </article>
+                            <article class="admin-metric admin-blue-metric">
+                                <span aria-hidden="true" class="admin-metric-icon">$</span>
+                                <div>
+                                    <p>Chiffre d’affaires</p>
+                                    <strong id="admin-monthly-revenue">0 FCFA</strong>
+                                </div>
+                            </article>
+                            <aside class="admin-side-summary">
+                                <p>Coûts & suivi</p>
+                                <div>
+                                    <span>Coût des articles</span>
+                                    <strong id="admin-product-cost">0 FCFA</strong>
+                                </div>
+                                <div>
+                                    <span>Produits au catalogue</span>
+                                    <strong id="admin-product-count">0</strong>
+                                </div>
+                            </aside>
+                        </section>
+
+                        <section class="admin-middle-grid" aria-label="Analyse mensuelle">
+                            <article class="admin-analytics-card admin-machine-card">
+                                <p>Nombre de commandes</p>
+                                <strong id="admin-pending-orders">0</strong>
+                                <p>Commandes à traiter</p>
+                                <strong id="admin-delivery-orders">0</strong>
+                            </article>
+
+                            <article class="admin-analytics-card">
+                                <h3>Répartition des paiements</h3>
+                                <div class="admin-donut" id="admin-payment-donut">
+                                    <div class="admin-donut-center">0</div>
+                                </div>
+                                <div class="admin-donut-legend">
+                                    <p><span class="legend-dark"></span><b id="admin-orange-orders">0</b> Orange Money</p>
+                                    <p><span class="legend-mid"></span><b id="admin-moov-orders">0</b> Moov Money</p>
+                                    <p><span class="legend-light"></span><b id="admin-pending-payments">0</b> À vérifier</p>
+                                </div>
+                            </article>
+
+                            <article class="admin-analytics-card admin-line-card">
+                                <h3>Évolution des ventes</h3>
+                                <div class="admin-line-chart" aria-label="Graphique d’évolution des ventes">
+                                    <span class="line-axis axis-35">35</span>
+                                    <span class="line-axis axis-30">30</span>
+                                    <span class="line-axis axis-25">25</span>
+                                    <span class="line-axis axis-20">20</span>
+                                    <span class="line-axis axis-15">15</span>
+                                    <span class="line-axis axis-10">10</span>
+                                    <span class="line-axis axis-5">5</span>
+                                    <svg viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true">
+                                        <polyline id="admin-sales-line" class="line-cyan" points="18,102 103,74 188,96 278,42"></polyline>
+                                        <polyline id="admin-order-line" class="line-blue" points="18,118 103,106 188,88 278,54"></polyline>
+                                    </svg>
+                                    <div class="line-labels" id="admin-line-labels"><span>Trimestre 1</span><span>Trimestre 2</span><span>Trimestre 3</span><span>Trimestre 4</span></div>
+                                </div>
+                            </article>
+                        </section>
+
+                        <section class="admin-bottom-grid" aria-label="Chiffres complémentaires">
+                            <article class="admin-analytics-card admin-bar-card">
+                                <h3>Articles par couleur</h3>
+                                <div class="admin-bar-chart" id="admin-bar-chart" aria-hidden="true">
+                                </div>
+                            </article>
+
+                            <article class="admin-analytics-card admin-scatter-card">
+                                <h3>Commandes par période</h3>
+                                <div class="admin-scatter-chart" aria-hidden="true">
+                                    <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
+                                    <span class="dot d4"></span><span class="dot d5"></span><span class="dot d6"></span>
+                                    <span class="dot d7"></span><span class="dot d8"></span><span class="dot d9"></span>
+                                </div>
+                            </article>
+
+                            <article class="admin-analytics-card admin-share-card">
+                                <div class="share-icon">↗</div>
+                                <strong id="admin-paid-share">0%</strong>
+                                <div class="share-icon share-return">↻</div>
+                                <strong id="admin-pending-share">0%</strong>
+                            </article>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUITS -->
+            <div class="extra-card" id="admin-products" hidden>
+
+                <h3>GÉRER LES PRODUITS</h3>
+
+                <form id="admin-product-form"
+                      onsubmit="saveAdminProduct(event)">
+
+                    <label for="admin-product-name">Nom du produit</label>
+                    <input class="extra-input"
+                           type="text"
+                           id="admin-product-name"
+                           placeholder="Nom du produit"
+                           required>
+
+                    <label for="admin-product-price">Prix en FCFA</label>
+                    <input class="extra-input"
+                           type="number"
+                           id="admin-product-price"
+                           placeholder="Prix"
+                           min="1"
+                           required>
+
+                    <label for="admin-product-category">Catégorie</label>
+                    <select class="extra-select"
+                            id="admin-product-category">
+                        <option value="tshirt">T-shirt</option>
+                        <option value="oversize">Oversize</option>
+                        <option value="jogging">Jogging</option>
+                        <option value="jean">Jean</option>
+                        <option value="pull">Pull</option>
+                        <option value="cargo">Cargo</option>
+                        <option value="cagoule">Cagoule</option>
+                        <option value="pantalon">Pantalon</option>
+                        <option value="accessoire">Accessoire</option>
+                    </select>
+
+                    <label for="admin-product-sizes">Tailles disponibles</label>
+                    <input class="extra-input"
+                           type="text"
+                           id="admin-product-sizes"
+                           placeholder="Exemple : L, XL, XXL"
+                           required>
+
+                    <label for="admin-product-colors">Couleurs disponibles</label>
+                    <input class="extra-input"
+                           type="text"
+                           id="admin-product-colors"
+                           placeholder="Exemple : Noir, Blanc"
+                           required>
+
+                    <label for="admin-product-image">Adresse de l'image</label>
+                    <input class="extra-input"
+                           type="text"
+                           id="admin-product-image"
+                           placeholder="exemple : tee-noir.jpeg"
+                           required>
+
+                    <button class="extra-button blue" type="submit">
+                        ENREGISTRER LE PRODUIT
+                    </button>
+
+                </form>
+
+                <div id="admin-product-list"></div>
+
+            </div>
+
+            <!-- COMMANDES -->
+            <div class="extra-card" id="admin-orders" hidden>
+                <h3>GÉRER LES COMMANDES</h3>
+                <label for="admin-order-search">Rechercher une commande</label>
+                <input class="extra-input"
+                       type="search"
+                       id="admin-order-search"
+                       placeholder="Référence, client, téléphone ou adresse"
+                       oninput="filterAdminOrders(this.value)">
+                <div id="admin-order-list">
+                    Les commandes apparaîtront ici.
+                </div>
+            </div>
+
+            <!-- CLIENTS -->
+            <div class="extra-card" id="admin-clients" hidden>
+                <h3>GÉRER LES CLIENTS</h3>
+                <div id="admin-client-list">
+                    Les clients apparaîtront ici.
+                </div>
+            </div>
+
+            <div class="admin-patterns-space" id="admin-patterns" hidden>
+                <header class="admin-patterns-heading">
+                    <p>AMBASSADEURS DDRKY</p>
+                    <h2>Gestion des comptes Pattern</h2>
+                    <span>Examinez les demandes, suivez les retraits et consultez les performances.</span>
+                </header>
+
+                <div class="admin-patterns-metrics" aria-label="Résumé des comptes Pattern">
+                    <article>
+                        <span>Demandes à examiner</span>
+                        <strong id="admin-pattern-pending-count">0</strong>
+                    </article>
+                    <article>
+                        <span>Comptes actifs</span>
+                        <strong id="admin-pattern-active-count">0</strong>
+                    </article>
+                    <article>
+                        <span>Retraits en attente</span>
+                        <strong id="admin-pattern-withdrawal-count">0</strong>
+                    </article>
+                </div>
+
+                <div class="admin-patterns-grid">
+                    <section class="admin-patterns-section">
+                        <div class="admin-patterns-section-heading">
+                            <div>
+                                <p>VALIDATION</p>
+                                <h3>Demandes en attente</h3>
+                            </div>
+                            <span>À examiner</span>
+                        </div>
+                        <div class="admin-patterns-list" id="admin-pattern-request-list">
+                            Les demandes Pattern apparaîtront ici.
+                        </div>
+                    </section>
+
+                    <section class="admin-patterns-section">
+                        <div class="admin-patterns-section-heading">
+                            <div>
+                                <p>COMMUNAUTÉ</p>
+                                <h3>Comptes actifs</h3>
+                            </div>
+                            <span>Codes et commissions</span>
+                        </div>
+                        <div class="admin-patterns-list" id="admin-pattern-list">
+                            Les comptes Pattern acceptés apparaîtront ici.
+                        </div>
+                    </section>
+
+                    <section class="admin-patterns-section">
+                        <div class="admin-patterns-section-heading">
+                            <div>
+                                <p>PAIEMENTS</p>
+                                <h3>Demandes de retrait</h3>
+                            </div>
+                            <span>Suivi manuel</span>
+                        </div>
+                        <div class="admin-patterns-list" id="admin-pattern-withdrawal-list">
+                            Aucune demande de retrait.
+                        </div>
+                    </section>
+
+                    <section class="admin-patterns-section">
+                        <div class="admin-patterns-section-heading">
+                            <div>
+                                <p>PERFORMANCES</p>
+                                <h3>Classement mensuel</h3>
+                            </div>
+                            <span>Commandes payées</span>
+                        </div>
+                        <div id="admin-pattern-monthly-ranking">
+                            Le classement apparaîtra ici.
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            </div>
+
+        </section>
+
+        <!-- VISION -->
+        <section class="vision"
+                 id="vision"
+                 aria-label="Vision de la marque DDRKY"
+                 hidden>
+
+            <div class="section-title">
+                <span class="title-line"></span>
+                <h2>NOTRE VISION</h2>
+                <span class="title-line"></span>
+            </div>
+
+            <div class="vision-gallery">
+                <img src="shoting-2.jpeg" alt="L'univers DDRKY">
+                <img src="shoting-3.jpeg" alt="La communauté DDRKY">
+            </div>
+
+            <div class="vision-text">
+
+                <h2>FROM DARKNESS TO GREATNESS.</h2>
+
+                <p>
+                    Nous croyons que les grandes histoires commencent
+                    parfois dans l'ombre.
+
+                    DDRKY est née d'un état d'esprit : celui de ne jamais
+                    laisser ses origines, ses difficultés ou le regard
+                    des autres définir son avenir.
+
+                    Nous représentons une génération ambitieuse,
+                    déterminée et audacieuse. Une génération qui ose
+                    rêver grand, travailler dur et transformer ses rêves
+                    en réalité.
+
+                    À travers nos créations, nous voulons transmettre
+                    bien plus qu'un style vestimentaire : une identité,
+                    une mentalité et une vision.
+
+                    Commencer de rien n'est pas une faiblesse.
+                    C'est le début de notre histoire.
+                </p>
+
+            </div>
+
+            <!-- SUIVEZ-NOUS -->
+            <div class="follow-us">
+
+                <h2>SUIVEZ-NOUS</h2>
+                <p>Rejoignez la communauté DDRKY sur TikTok.</p>
+
+                <a href="https://www.tiktok.com/@ddrky07"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    SUIVRE DDRKY SUR TIKTOK
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="footer" id="footer">
+        <div class="footer-bottom">
+            <span>Développé par MR Orisb</span>
+        </div>
+    </footer>
+
+</div>
+
+<!-- UN SEUL SCRIPT PRINCIPAL -->
+<script src="sript.js"></script>
+
+</body>
+</html>
