@@ -2,6 +2,26 @@
 
 const { handleError, json, supabaseRequest } = require("../lib/supabase");
 
+function getVariantImage(productImage, color) {
+    const imageName = String(productImage || "")
+        .split(/[\\/]/)
+        .pop()
+        .split(/[?#]/)[0]
+        .toLowerCase();
+    if (!["tee-noir.jpeg", "tee-blanc.jpeg"].includes(imageName)) {
+        return productImage;
+    }
+
+    const normalizedColor = String(color)
+        .trim()
+        .toLocaleLowerCase("fr")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    if (normalizedColor === "noir") return "tee-noir.jpeg";
+    if (normalizedColor === "blanc") return "tee-blanc.jpeg";
+    return productImage;
+}
+
 module.exports = async function catalogHandler(req, res) {
     if (req.method !== "GET") {
         res.setHeader("Allow", "GET");
@@ -25,7 +45,7 @@ module.exports = async function catalogHandler(req, res) {
                         id: `${product.id}-${size}-${color}`,
                         size,
                         color,
-                        image_url: product.image
+                        image_url: getVariantImage(product.image, color)
                     }))
                 )
             }))
