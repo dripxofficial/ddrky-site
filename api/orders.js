@@ -59,9 +59,8 @@ module.exports = async function ordersHandler(req, res) {
             item.size.length > 40 ||
             !item.color ||
             item.color.length > 40 ||
-            !Number.isInteger(item.quantity) ||
-            item.quantity < 1 ||
-            item.quantity > 20
+            !Number.isSafeInteger(item.quantity) ||
+            item.quantity < 1
         )) {
             return json(res, 400, { error: "Un article ou une quantité est invalide." });
         }
