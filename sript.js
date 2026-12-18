@@ -13,6 +13,26 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 
+async function apiRequest(path, { method = "GET", body } = {}) {
+    const response = await fetch(path, {
+        method,
+        credentials: "same-origin",
+        headers: body === undefined ? {} : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    const responseText = await response.text();
+    let result;
+    try {
+        result = responseText ? JSON.parse(responseText) : {};
+    } catch {
+        throw new Error("Le serveur a renvoyé une réponse invalide.");
+    }
+    if (!response.ok) {
+        throw new Error(result.error || "La requête n’a pas abouti.");
+    }
+    return result;
+}
+
 function getStorage(key, fallback = []) {
     try {
         const value = JSON.parse(localStorage.getItem(key));
@@ -159,6 +179,10 @@ function escapeHTML(value) {
 }
 
 const adminSessionKey = "ddrky_admin_authenticated";
+let remoteAdminAuthenticated = false;
+let remoteCatalogLoaded = false;
+let remotePromo = null;
+const remoteAccountSessions = { client: null, pattern: null };
 
 function isLocalDemoEnvironment() {
     return window.location.protocol === "file:" ||
@@ -166,8 +190,9 @@ function isLocalDemoEnvironment() {
 }
 
 function isAdminAuthenticated() {
-    return isLocalDemoEnvironment() &&
-        sessionStorage.getItem(adminSessionKey) === "true";
+    return isLocalDemoEnvironment()
+        ? sessionStorage.getItem(adminSessionKey) === "true"
+        : remoteAdminAuthenticated;
 }
 
 function requireAdminAccess() {
@@ -395,21 +420,90 @@ function updateAdminAccess() {
     if (adminContent) adminContent.hidden = !authenticated;
 }
 
-function loginAdmin(event) {
+async function loginAdmin(event) {
     event?.preventDefault();
-    if (!isLocalDemoEnvironment()) {
-        window.location.href = "/admin";
-        return;
+    const username = $("#admin-login-name")?.value.trim().toUpperCase();
+    const code = $("#admin-login-code")?.value.trim().toUpperCase();
+    if (isLocalDemoEnvironment()) {
+        if (username !== "DDRKY" || code !== "FDTG") {
+            alert("Nom ou code d’accès incorrect.");
+            return;
+        }
+        sessionStorage.setItem(adminSessionKey, "true");
+    } else {
+        try {
+            await apiRequest("/api/admin/auth", {
+                method: "POST",
+                body: {
+                    username,
+                    password: $("#admin-login-code")?.value || ""
+                }
+            });
+            remoteAdminAuthenticated = true;
+            await loadRemoteAdminData();
+        } catch (error) {
+            alert("Connexion ADMIN impossible : " + error.message);
+            return;
+        }
     }
-
-    sessionStorage.setItem(adminSessionKey, "true");
     updateAdminAccess();
     renderAdminDashboard();
 }
 
-function logoutAdmin() {
+async function logoutAdmin() {
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/auth", { method: "DELETE" });
+        } catch (error) {
+            alert("La session serveur n’a pas pu être fermée : " + error.message);
+            return;
+        }
+        remoteAdminAuthenticated = false;
+        [
+            "ddrky_products",
+            "ddrky_orders",
+            "ddrky_accounts",
+            "ddrky_codes",
+            "ddrky_pattern_withdrawals"
+        ].forEach(key => localStorage.removeItem(key));
+    }
     sessionStorage.removeItem(adminSessionKey);
     updateAdminAccess();
+}
+
+async function restoreAdminSession() {
+    if (isLocalDemoEnvironment()) return;
+    try {
+        const result = await apiRequest("/api/admin/auth");
+        remoteAdminAuthenticated = result.authenticated === true;
+        if (remoteAdminAuthenticated) await loadRemoteAdminData();
+        updateAdminAccess();
+        if (remoteAdminAuthenticated) renderAdminDashboard();
+    } catch (error) {
+        remoteAdminAuthenticated = false;
+        updateAdminAccess();
+        console.error("Impossible de restaurer la session ADMIN:", error);
+    }
+}
+
+async function loadRemoteAdminData() {
+    const data = await apiRequest("/api/admin/data");
+    const keys = {
+        products: "ddrky_products",
+        orders: "ddrky_orders",
+        accounts: "ddrky_accounts",
+        codes: "ddrky_codes",
+        withdrawals: "ddrky_pattern_withdrawals"
+    };
+    Object.keys(keys).forEach(key => {
+        const value = Array.isArray(data[key]) ? data[key] : [];
+        saveStorage(keys[key], value);
+    });
+    if (Number.isFinite(data.commissionPool)) {
+        saveStorage("ddrky_commission_pool", data.commissionPool);
+    }
+    adminProducts = Array.isArray(data.products) ? data.products : [];
+    return data;
 }
 
 /* =========================================
@@ -960,7 +1054,9 @@ function renderCheckoutSummary() {
             code.active &&
             String(code.code).toUpperCase() === appliedPromoCode
         )
-        : null;
+        : appliedPromoCode
+            ? remotePromo
+            : null;
     const discount = getPromoDiscount(promo, cart, subtotal);
     const merchandiseTotal = subtotal - discount;
     const estimatedFee = deliveryEstimate?.deliveryFeeFcfa || 0;
@@ -1013,19 +1109,21 @@ function estimateDeliveryDistanceKm(fromLatitude, fromLongitude, toLatitude, toL
     );
 }
 
-function applyPromoCode() {
+async function applyPromoCode() {
     const input = $("#order-promo-code");
     const status = $("#promo-status");
     const code = input?.value.trim().toUpperCase() || "";
 
     if (!code) {
         appliedPromoCode = "";
+        remotePromo = null;
         if (status) status.textContent = "Veuillez saisir un code promotionnel.";
         renderCheckoutSummary();
         return;
     }
 
     if (localCatalogPreview) {
+        remotePromo = null;
         const promo = getStorage("ddrky_codes", []).find(item =>
             item.active && String(item.code).toUpperCase() === code
         );
@@ -1048,12 +1146,26 @@ function applyPromoCode() {
         return;
     }
 
-    appliedPromoCode = code;
-    if (status) {
-        status.textContent =
-            "Le code sera vérifié lors de l’enregistrement de la commande.";
+    try {
+        const result = await apiRequest(
+            `/api/promo-codes?code=${encodeURIComponent(code)}`
+        );
+        remotePromo = result.promo;
+        appliedPromoCode = code;
+        const subtotal = cart.reduce(
+            (total, item) =>
+                total + Number(item.price || 0) * Number(item.quantity || 0),
+            0
+        );
+        const discount = getPromoDiscount(remotePromo, cart, subtotal);
+        if (status) status.textContent = `Code appliqué : −${formatPrice(discount)}.`;
+        renderCheckoutSummary();
+    } catch (error) {
+        appliedPromoCode = "";
+        remotePromo = null;
+        if (status) status.textContent = error.message;
+        renderCheckoutSummary();
     }
-    renderCheckoutSummary();
 }
 
 function getCustomerLocation() {
@@ -1327,6 +1439,40 @@ async function submitOrder(event) {
             placed_discount_fcfa: discount,
             placed_total_fcfa: total
         };
+    } else if (remoteCatalogLoaded) {
+        try {
+            const promoCode = $("#order-promo-code")?.value.trim().toUpperCase() || "";
+            result = await apiRequest("/api/orders", {
+                method: "POST",
+                body: {
+                    name,
+                    phone,
+                    address,
+                    payment,
+                    latitude,
+                    longitude,
+                    promoCode,
+                    deliveryEstimateDistanceKm: deliveryEstimate?.distanceKm ?? null,
+                    deliveryEstimateFeeFcfa: deliveryEstimate?.deliveryFeeFcfa ?? null,
+                    items: items.map(item => ({
+                        productId: String(item.product.id),
+                        size: item.variant.size,
+                        color: item.variant.color,
+                        quantity: item.quantity
+                    }))
+                }
+            });
+        } catch (error) {
+            if (status) {
+                status.textContent = "Commande non enregistrée : " + error.message;
+                status.hidden = false;
+            }
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = previousButtonText;
+            }
+            return;
+        }
     } else {
         if (status) {
             status.textContent =
@@ -1369,6 +1515,7 @@ async function submitOrder(event) {
 
     cart = [];
     appliedPromoCode = "";
+    remotePromo = null;
     saveCart();
     form.reset();
     $("#order-confirmation-reference").textContent = order.id;
@@ -1590,14 +1737,25 @@ function loadLocalPreviewCatalog() {
     return true;
 }
 
-function loadSharedCatalog() {
+async function loadSharedCatalog() {
     if (loadLocalPreviewCatalog()) return;
 
     const status = $("#product-catalog-status");
     if (status) {
         status.hidden = false;
-        status.textContent =
-            "La démo fonctionne uniquement depuis un fichier local ou localhost.";
+        status.textContent = "Chargement des articles...";
+    }
+    try {
+        const result = await apiRequest("/api/catalog");
+        sharedProducts = result.products;
+        remoteCatalogLoaded = true;
+        if (status) status.hidden = true;
+        renderCatalogProducts();
+    } catch (error) {
+        if (status) {
+            status.hidden = false;
+            status.textContent = "Impossible de charger la boutique : " + error.message;
+        }
     }
 }
 
@@ -1723,7 +1881,7 @@ function addCatalogProduct(productId) {
     alert("Produit ajouté au panier !");
 }
 
-function saveAdminProduct(event) {
+async function saveAdminProduct(event) {
     if (!requireAdminAccess()) return;
 
     event.preventDefault();
@@ -1741,7 +1899,7 @@ function saveAdminProduct(event) {
     const colors = ($("#admin-product-colors")?.value || "")
         .split(",").map(value => value.trim()).filter(Boolean);
     if (
-        !name || !image || !Number.isFinite(price) || price <= 0 ||
+        !name || !image || !Number.isInteger(price) || price <= 0 ||
         !sizes.length || !colors.length
     ) {
         alert("Veuillez remplir correctement tous les champs.");
@@ -1763,6 +1921,38 @@ function saveAdminProduct(event) {
         createdAt: previousProduct?.createdAt || now,
         updatedAt: now
     };
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            const body = {
+                id: editingProductId || undefined,
+                name,
+                price,
+                category,
+                image,
+                sizes,
+                colors
+            };
+            await apiRequest("/api/admin/products", {
+                method: editingProductId ? "PUT" : "POST",
+                body
+            });
+            await loadRemoteAdminData();
+            await loadSharedCatalog();
+        } catch (error) {
+            alert("Impossible d’enregistrer le produit : " + error.message);
+            return;
+        }
+        form.reset();
+        editingProductId = "";
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.textContent = "ENREGISTRER LE PRODUIT";
+        renderAdminProducts();
+        renderCatalogProducts();
+        renderAdminMetrics();
+        alert("Produit enregistré dans l'administration et la boutique.");
+        return;
+    }
 
     if (editingProductId) {
         const index = adminProducts.findIndex(item => item.id === editingProductId);
@@ -1854,10 +2044,28 @@ function editAdminProduct(id) {
     $("#admin-product-form").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-function deleteAdminProduct(id) {
+async function deleteAdminProduct(id) {
     if (!requireAdminAccess()) return;
 
     if (!confirm("Supprimer ce produit ?")) return;
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest(`/api/admin/products?id=${encodeURIComponent(id)}`, {
+                method: "DELETE"
+            });
+            await loadRemoteAdminData();
+            const wasInCart = cart.some(item => item.productId === id);
+            cart = cart.filter(item => item.productId !== id);
+            if (wasInCart) saveCart();
+            renderAdminProducts();
+            await loadSharedCatalog();
+            renderAdminMetrics();
+        } catch (error) {
+            alert("Impossible de supprimer le produit : " + error.message);
+        }
+        return;
+    }
 
     const wasInCart = cart.some(item => item.productId === id);
     cart = cart.filter(item => item.productId !== id);
@@ -2110,7 +2318,7 @@ function renderAdminOrders(value = "") {
     `).join("");
 }
 
-function setOrderDeliveryFee(event, orderId) {
+async function setOrderDeliveryFee(event, orderId) {
     if (!requireAdminAccess()) return;
     event.preventDefault();
 
@@ -2128,6 +2336,21 @@ function setOrderDeliveryFee(event, orderId) {
         return;
     }
 
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/orders", {
+                method: "PATCH",
+                body: { id: orderId, action: "set_delivery_fee", deliveryFee: fee }
+            });
+            await loadRemoteAdminData();
+            renderAdminOrders();
+            alert("Frais confirmés. Envoyez le total au client par WhatsApp.");
+        } catch (error) {
+            alert("Impossible de confirmer les frais : " + error.message);
+        }
+        return;
+    }
+
     order.delivery_fee_fcfa = fee;
     order.status = "En attente de paiement";
     saveStorage("ddrky_orders", orders);
@@ -2137,6 +2360,24 @@ function setOrderDeliveryFee(event, orderId) {
 
 async function confirmOrder(id) {
     if (!requireAdminAccess()) return;
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/orders", {
+                method: "PATCH",
+                body: { id, action: "confirm_payment" }
+            });
+            await loadRemoteAdminData();
+            renderAdminOrders();
+            renderAdminPatterns();
+            renderClientDashboard();
+            renderPatternDashboard();
+            alert("Paiement confirmé. La livraison est en cours.");
+        } catch (error) {
+            alert("Impossible de confirmer le paiement : " + error.message);
+        }
+        return;
+    }
 
     const orders = getStorage("ddrky_orders", []);
     const order = orders.find(item => item.id === id);
@@ -2174,8 +2415,24 @@ async function confirmOrder(id) {
     alert("Paiement confirmé. La livraison est en cours.");
 }
 
-function rejectOrderPayment(id) {
+async function rejectOrderPayment(id) {
     if (!requireAdminAccess()) return;
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/orders", {
+                method: "PATCH",
+                body: { id, action: "reject_payment" }
+            });
+            await loadRemoteAdminData();
+            renderAdminOrders();
+            renderClientDashboard();
+            alert("Preuve refusée. Le client peut en envoyer une nouvelle.");
+        } catch (error) {
+            alert("Impossible de refuser le paiement : " + error.message);
+        }
+        return;
+    }
 
     const orders = getStorage("ddrky_orders", []);
     const order = orders.find(item => item.id === id);
@@ -2197,7 +2454,7 @@ function rejectOrderPayment(id) {
     alert("Preuve refusée. Le client peut en envoyer une nouvelle.");
 }
 
-function updateOrderStatus(id, status) {
+async function updateOrderStatus(id, status) {
     if (!requireAdminAccess()) return;
 
     const validStatuses = [
@@ -2208,6 +2465,23 @@ function updateOrderStatus(id, status) {
     ];
     if (!validStatuses.includes(status)) {
         alert("Statut de commande invalide.");
+        return;
+    }
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/orders", {
+                method: "PATCH",
+                body: { id, action: "set_status", status }
+            });
+            await loadRemoteAdminData();
+            renderAdminOrders();
+            renderAdminPatterns();
+            renderClientDashboard();
+            renderPatternDashboard();
+        } catch (error) {
+            alert("Impossible de modifier le statut : " + error.message);
+        }
         return;
     }
 
@@ -2241,6 +2515,20 @@ async function deleteOrder(id) {
     if (!requireAdminAccess()) return;
 
     if (!confirm("Supprimer cette commande ?")) return;
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest(`/api/admin/orders?id=${encodeURIComponent(id)}`, {
+                method: "DELETE"
+            });
+            await loadRemoteAdminData();
+            renderAdminOrders();
+            renderAdminPatterns();
+        } catch (error) {
+            alert("Impossible de supprimer la commande : " + error.message);
+        }
+        return;
+    }
 
     const orders = getStorage("ddrky_orders", []);
     const remainingOrders = orders.filter(item => item.id !== id);
@@ -2415,10 +2703,28 @@ function renderAdminPatterns() {
     renderAdminPatternWithdrawals(withdrawalContainer);
 }
 
-function reviewPatternRequest(accountId, decision) {
+async function reviewPatternRequest(accountId, decision) {
     if (!requireAdminAccess()) return;
     if (!["approved", "rejected"].includes(decision)) {
         alert("Décision de demande invalide.");
+        return;
+    }
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/accounts", {
+                method: "PATCH",
+                body: { id: accountId, decision }
+            });
+            await loadRemoteAdminData();
+            renderAdminPatterns();
+            renderPatternDashboard();
+            alert(decision === "approved"
+                ? "Compte Pattern accepté et code activé."
+                : "Demande Pattern refusée.");
+        } catch (error) {
+            alert("Impossible de traiter la demande Pattern : " + error.message);
+        }
         return;
     }
 
@@ -2512,6 +2818,10 @@ function getAccountSessionKey(type) {
 }
 
 function getSessionAccount(type) {
+    if (!isLocalDemoEnvironment()) {
+        return remoteAccountSessions[type] || null;
+    }
+
     const accountId = localStorage.getItem(getAccountSessionKey(type));
 
     if (!accountId) return null;
@@ -2521,18 +2831,102 @@ function getSessionAccount(type) {
     ) || null;
 }
 
-function loginAccount(event, type) {
+async function loadRemoteAccountData() {
+    const data = await apiRequest("/api/account-data");
+    const account = data.account;
+    remoteAccountSessions.client = account?.type === "client" ? account : null;
+    remoteAccountSessions.pattern = account?.type === "pattern" ? account : null;
+    saveStorage("ddrky_accounts", [account]);
+    saveStorage("ddrky_orders", data.orders || []);
+    saveStorage("ddrky_codes", data.codes || []);
+    saveStorage("ddrky_pattern_withdrawals", data.withdrawals || []);
+    saveStorage("ddrky_commission_pool", data.commissionPool);
+    return data;
+}
+
+async function restoreAccountSession() {
+    if (isLocalDemoEnvironment()) return;
+    try {
+        const session = await apiRequest("/api/accounts?action=session");
+        if (!session.authenticated) return;
+        const data = await loadRemoteAccountData();
+        if (data.account.type === "client") renderClientDashboard();
+        if (data.account.type === "pattern") renderPatternDashboard();
+    } catch (error) {
+        console.error("Impossible de restaurer la session du compte:", error);
+    }
+}
+
+async function handleAuthCallback() {
+    if (isLocalDemoEnvironment()) return;
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token");
+    const authType = params.get("type");
+    if (!accessToken || !refreshToken || !["signup", "recovery"].includes(authType)) {
+        return;
+    }
+    try {
+        const result = await apiRequest("/api/accounts?action=callback", {
+            method: "POST",
+            body: { accessToken, refreshToken }
+        });
+        if (!result.account) throw new Error("Profil de compte introuvable.");
+        await loadRemoteAccountData();
+        if (authType === "recovery") {
+            const panel = $("#password-reset-panel");
+            if (panel) panel.hidden = false;
+            showPage("espace-client");
+            $("#client-account-status").textContent =
+                "Définissez votre nouveau mot de passe.";
+        } else {
+            alert("Adresse e-mail confirmée. Votre compte DDRKY est activé.");
+            showPage(result.account.type === "pattern"
+                ? "espace-mannequin"
+                : "espace-client");
+        }
+    } catch (error) {
+        alert("Impossible de valider le lien : " + error.message);
+    } finally {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+}
+
+async function loginAccount(event, type) {
     event.preventDefault();
 
     const form = event.target;
     if (!form.reportValidity()) return;
 
     const formData = new FormData(form);
+    if (!isLocalDemoEnvironment()) {
+        const status = type === "client"
+            ? $("#client-account-status")
+            : $("#pattern-account-status");
+        try {
+            const result = await apiRequest("/api/accounts?action=login", {
+                method: "POST",
+                body: {
+                    email: String(formData.get("email") || "").trim().toLowerCase(),
+                    password: String(formData.get("password") || ""),
+                    type
+                }
+            });
+            await loadRemoteAccountData();
+            if (type === "client") renderClientDashboard();
+            else renderPatternDashboard();
+            if (status) status.textContent = "Connecté(e) : " + result.account.name;
+        } catch (error) {
+            if (status) status.textContent = "Connexion impossible : " + error.message;
+        }
+        return;
+    }
+
     const phone = String(formData.get("phone") || "").trim();
     const email = String(formData.get("email") || "").trim().toLowerCase();
     const account = getStorage("ddrky_accounts", []).find(item =>
         item.type === type &&
-        String(item.phone).trim() === phone &&
+        (!phone || String(item.phone).trim() === phone) &&
         String(item.email).trim().toLowerCase() === email
     );
 
@@ -2560,10 +2954,67 @@ function loginAccount(event, type) {
     else renderPatternDashboard();
 }
 
-function logoutAccount(type) {
+async function logoutAccount(type) {
+    if (!isLocalDemoEnvironment()) {
+        try {
+            const result = await apiRequest("/api/accounts?action=logout", {
+                method: "POST"
+            });
+            if (result.warning) alert(result.warning);
+        } catch (error) {
+            alert("Déconnexion impossible : " + error.message);
+            return;
+        }
+        remoteAccountSessions.client = null;
+        remoteAccountSessions.pattern = null;
+        [
+            "ddrky_accounts",
+            "ddrky_orders",
+            "ddrky_codes",
+            "ddrky_pattern_withdrawals"
+        ].forEach(key => localStorage.removeItem(key));
+    }
     localStorage.removeItem(getAccountSessionKey(type));
     if (type === "client") renderClientDashboard();
     else renderPatternDashboard();
+}
+
+async function requestPasswordReset(type) {
+    const email = $(`#${type}-login-email`)?.value.trim().toLowerCase() || "";
+    const status = type === "client"
+        ? $("#client-account-status")
+        : $("#pattern-account-status");
+    if (!email) {
+        if (status) status.textContent = "Saisissez d’abord votre adresse e-mail.";
+        return;
+    }
+    try {
+        const result = await apiRequest("/api/accounts?action=reset", {
+            method: "POST",
+            body: { email }
+        });
+        if (status) status.textContent = result.message;
+    } catch (error) {
+        if (status) status.textContent = "Envoi impossible : " + error.message;
+    }
+}
+
+async function updateAccountPassword(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const password = $("#password-reset-new")?.value || "";
+    try {
+        await apiRequest("/api/accounts?action=update-password", {
+            method: "POST",
+            body: { password }
+        });
+        form.reset();
+        $("#password-reset-panel").hidden = true;
+        alert("Votre mot de passe a été modifié.");
+    } catch (error) {
+        alert("Modification impossible : " + error.message);
+    }
 }
 
 function getPaymentAccountNumber(method) {
@@ -2637,7 +3088,9 @@ function renderClientDashboard() {
         }
         if (loginForm) {
             loginForm.hidden = false;
-            loginForm.querySelectorAll("label, input, button[type='submit']")
+            loginForm.querySelectorAll(
+                "label, input, button[type='submit'], button[onclick^='requestPasswordReset']"
+            )
                 .forEach(element => { element.hidden = false; });
         }
         if (logoutButton) logoutButton.hidden = true;
@@ -2647,7 +3100,9 @@ function renderClientDashboard() {
     if (status) status.textContent = "Connecté(e) : " + account.name;
     if (loginForm) {
         loginForm.hidden = false;
-        loginForm.querySelectorAll("label, input, button[type='submit']")
+        loginForm.querySelectorAll(
+            "label, input, button[type='submit'], button[onclick^='requestPasswordReset']"
+        )
             .forEach(element => { element.hidden = true; });
     }
     if (logoutButton) logoutButton.hidden = false;
@@ -2679,7 +3134,9 @@ function renderPatternDashboard() {
         if (discountControls) discountControls.hidden = true;
         if (form) {
             form.hidden = false;
-            form.querySelectorAll("label, input, button[type='submit']")
+            form.querySelectorAll(
+                "label, input, button[type='submit'], button[onclick^='requestPasswordReset']"
+            )
                 .forEach(element => { element.hidden = false; });
         }
         if (logoutButton) logoutButton.hidden = true;
@@ -2695,7 +3152,9 @@ function renderPatternDashboard() {
 
     if (form) {
         form.hidden = false;
-        form.querySelectorAll("label, input, button[type='submit']")
+        form.querySelectorAll(
+            "label, input, button[type='submit'], button[onclick^='requestPasswordReset']"
+        )
             .forEach(element => { element.hidden = true; });
     }
     if (logoutButton) logoutButton.hidden = false;
@@ -3090,7 +3549,7 @@ function renderAdminPatternWithdrawals(container) {
     }).join("");
 }
 
-function requestPatternWithdrawal(event) {
+async function requestPatternWithdrawal(event) {
     event.preventDefault();
     const account = getSessionAccount("pattern");
     const form = event.currentTarget;
@@ -3133,6 +3592,24 @@ function requestPatternWithdrawal(event) {
         return;
     }
 
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/pattern-withdrawals", {
+                method: "POST",
+                body: { amount, method, phone: phoneDigits }
+            });
+            await loadRemoteAccountData();
+            form.reset();
+            renderPatternDashboard();
+            renderAdminPatterns();
+            status.textContent =
+                "Demande envoyée. L’administration effectuera le transfert et mettra son statut à jour.";
+        } catch (error) {
+            status.textContent = "Demande impossible : " + error.message;
+        }
+        return;
+    }
+
     const withdrawals = getStorage("ddrky_pattern_withdrawals", []);
     const randomBytes = new Uint8Array(16);
     window.crypto.getRandomValues(randomBytes);
@@ -3159,10 +3636,25 @@ function requestPatternWithdrawal(event) {
         "Demande envoyée. L’administration effectuera le transfert et mettra son statut à jour.";
 }
 
-function updatePatternWithdrawal(withdrawalId, status) {
+async function updatePatternWithdrawal(withdrawalId, status) {
     if (!requireAdminAccess()) return;
     if (!["paid", "rejected"].includes(status)) {
         alert("Statut de retrait invalide.");
+        return;
+    }
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/admin/withdrawals", {
+                method: "PATCH",
+                body: { id: withdrawalId, status }
+            });
+            await loadRemoteAdminData();
+            renderAdminPatterns();
+            renderPatternDashboard();
+        } catch (error) {
+            alert("Impossible de mettre à jour le retrait : " + error.message);
+        }
         return;
     }
 
@@ -3248,7 +3740,7 @@ function getPatternMonthlyLeaderboard() {
     return monthEntries;
 }
 
-function savePatternDiscount() {
+async function savePatternDiscount() {
     const account = getSessionAccount("pattern");
     if (!account) {
         alert("Connectez-vous à votre espace pattern pour définir votre réduction.");
@@ -3264,6 +3756,23 @@ function savePatternDiscount() {
         discount > patternDiscountPool
     ) {
         alert("Saisissez une réduction entière entre 0 et 1 000 FCFA par article.");
+        return;
+    }
+
+    if (!isLocalDemoEnvironment()) {
+        try {
+            await apiRequest("/api/accounts?action=set-pattern-discount", {
+                method: "POST",
+                body: { discount }
+            });
+            await loadRemoteAccountData();
+            renderPatternDashboard();
+            remotePromo = null;
+            if (appliedPromoCode) await applyPromoCode();
+            else renderCheckoutSummary();
+        } catch (error) {
+            alert("Impossible de modifier la réduction : " + error.message);
+        }
         return;
     }
 
@@ -3283,7 +3792,7 @@ function savePatternDiscount() {
     renderCheckoutSummary();
 }
 
-function registerAccount(event, type) {
+async function registerAccount(event, type) {
     event.preventDefault();
 
     const form = event.target;
@@ -3295,6 +3804,44 @@ function registerAccount(event, type) {
     const name = String(formData.get("name") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
     const email = String(formData.get("email") || "").trim().toLowerCase();
+    if (!isLocalDemoEnvironment()) {
+        const status = type === "client"
+            ? $("#client-register-status")
+            : $("#pattern-register-status");
+        try {
+            const result = await apiRequest("/api/accounts?action=register", {
+                method: "POST",
+                body: {
+                    name,
+                    phone,
+                    email,
+                    password: String(formData.get("password") || ""),
+                    type,
+                    requestedPatternDiscount: type === "pattern"
+                        ? Number(formData.get("pattern_discount"))
+                        : null
+                }
+            });
+            form.reset();
+            if (result.authenticated) {
+                await loadRemoteAccountData();
+                if (type === "client") renderClientDashboard();
+                else renderPatternDashboard();
+                showPage(type === "client" ? "espace-client" : "espace-mannequin");
+            }
+            if (status) {
+                status.textContent = result.message ||
+                    (type === "pattern"
+                        ? "Demande Pattern enregistrée. Elle sera visible après validation."
+                        : "Compte créé.");
+            }
+            return;
+        } catch (error) {
+            if (status) status.textContent = "Inscription impossible : " + error.message;
+            return;
+        }
+    }
+
     const account = {
         id: "DDRKY-" + Date.now(),
         type,
@@ -3369,6 +3916,8 @@ function registerAccount(event, type) {
 
 document.addEventListener("DOMContentLoaded", function() {
     updateAdminAccess();
+    void restoreAdminSession();
+    void handleAuthCallback().then(() => restoreAccountSession());
     window.addEventListener("storage", event => {
         if (event.key !== null && ![
             "ddrky_orders",
@@ -3418,6 +3967,7 @@ document.addEventListener("DOMContentLoaded", function() {
     );
     $("#order-promo-code")?.addEventListener("input", () => {
         appliedPromoCode = "";
+        remotePromo = null;
         const status = $("#promo-status");
         if (status) status.textContent = "";
         renderCheckoutSummary();

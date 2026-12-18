@@ -1229,13 +1229,6 @@
             <div class="extra-card">
                 <h3>CONNEXION CLIENT</h3>
                 <form id="client-login-form">
-                    <label for="client-login-phone">Téléphone enregistré</label>
-                    <input class="extra-input"
-                           type="tel"
-                           id="client-login-phone"
-                           name="phone"
-                           placeholder="Votre numéro"
-                           required>
                     <label for="client-login-email">Adresse e-mail</label>
                     <input class="extra-input"
                            type="email"
@@ -1243,8 +1236,20 @@
                            name="email"
                            placeholder="Votre adresse e-mail"
                            required>
+                    <label for="client-login-password">Mot de passe</label>
+                    <input class="extra-input"
+                           type="password"
+                           id="client-login-password"
+                           name="password"
+                           autocomplete="current-password"
+                           required>
                     <button class="extra-button blue" type="submit">
-                        CONSULTER MON COMPTE
+                        ME CONNECTER
+                    </button>
+                    <button class="extra-button light"
+                            type="button"
+                            onclick="requestPasswordReset('client')">
+                        MOT DE PASSE OUBLIÉ
                     </button>
                     <button class="extra-button light"
                             type="button"
@@ -1255,7 +1260,7 @@
                     </button>
                 </form>
                 <p id="client-account-status" aria-live="polite">
-                    Connectez-vous avec les coordonnées utilisées à l'inscription.
+                    Connectez-vous avec l’adresse e-mail et le mot de passe de votre compte.
                 </p>
             </div>
 
@@ -1271,6 +1276,23 @@
                    target="_blank">
                     CONTACTER DDRKY SUR WHATSAPP
                 </a>
+            </div>
+
+            <div class="extra-card" id="password-reset-panel" hidden>
+                <h3>NOUVEAU MOT DE PASSE</h3>
+                <form id="password-reset-form" onsubmit="updateAccountPassword(event)">
+                    <label for="password-reset-new">Nouveau mot de passe (12 caractères minimum)</label>
+                    <input class="extra-input"
+                           type="password"
+                           id="password-reset-new"
+                           minlength="12"
+                           maxlength="128"
+                           autocomplete="new-password"
+                           required>
+                    <button class="extra-button blue" type="submit">
+                        ENREGISTRER LE NOUVEAU MOT DE PASSE
+                    </button>
+                </form>
             </div>
 
         </section>
@@ -1312,6 +1334,17 @@
                        placeholder="Votre adresse e-mail"
                        required>
 
+                <label for="client-register-password">Mot de passe (12 caractères minimum)</label>
+                <input class="extra-input"
+                       type="password"
+                       id="client-register-password"
+                       name="password"
+                       minlength="12"
+                       maxlength="128"
+                       autocomplete="new-password"
+                       required>
+
+                <p id="client-register-status" aria-live="polite"></p>
                 <button type="submit" class="extra-button blue">
                     CRÉER MON COMPTE
                 </button>
@@ -1357,6 +1390,16 @@
                        placeholder="Votre adresse e-mail"
                        required>
 
+                <label for="pattern-register-password">Mot de passe (12 caractères minimum)</label>
+                <input class="extra-input"
+                       type="password"
+                       id="pattern-register-password"
+                       name="password"
+                       minlength="12"
+                       maxlength="128"
+                       autocomplete="new-password"
+                       required>
+
                 <label for="pattern-register-discount">
                     Réduction client par article (0 à 1 000 FCFA)
                 </label>
@@ -1376,6 +1419,7 @@
                     correspond au solde des 1 000 FCFA après la réduction client.
                 </p>
 
+                <p id="pattern-register-status" aria-live="polite"></p>
                 <button type="submit" class="extra-button blue">
                     ENVOYER MA DEMANDE
                 </button>
@@ -1413,13 +1457,6 @@
                     <div class="extra-card pattern-account-card">
                         <h3>MON COMPTE</h3>
                         <form id="pattern-login-form">
-                            <label for="pattern-login-phone">Téléphone enregistré</label>
-                            <input class="extra-input"
-                                   type="tel"
-                                   id="pattern-login-phone"
-                                   name="phone"
-                                   placeholder="Votre numéro"
-                                   required>
                             <label for="pattern-login-email">Adresse e-mail</label>
                             <input class="extra-input"
                                    type="email"
@@ -1427,8 +1464,20 @@
                                    name="email"
                                    placeholder="Votre adresse e-mail"
                                    required>
+                            <label for="pattern-login-password">Mot de passe</label>
+                            <input class="extra-input"
+                                   type="password"
+                                   id="pattern-login-password"
+                                   name="password"
+                                   autocomplete="current-password"
+                                   required>
                             <button class="extra-button blue" type="submit">
-                                ACCÉDER À MON ESPACE
+                                ME CONNECTER
+                            </button>
+                            <button class="extra-button light"
+                                    type="button"
+                                    onclick="requestPasswordReset('pattern')">
+                                MOT DE PASSE OUBLIÉ
                             </button>
                             <button class="extra-button light"
                                     type="button"
@@ -1439,7 +1488,7 @@
                             </button>
                         </form>
                         <p id="pattern-account-status" aria-live="polite">
-                            Connectez-vous avec les coordonnées utilisées à l'inscription.
+                            Connectez-vous avec l’adresse e-mail et le mot de passe de votre compte.
                         </p>
                     </div>
                 </aside>
@@ -1564,16 +1613,19 @@
             </div>
 
             <div class="extra-card" id="admin-login-panel">
-                <h3>GESTION LOCALE DE LA DÉMO</h3>
-                <p>
-                    Les données restent dans ce navigateur. Cet espace local
-                    n’est pas sécurisé et ne doit pas servir à gérer de vraies
-                    commandes.
-                </p>
-                <button class="extra-button blue" type="button"
-                        onclick="loginAdmin(event)">
-                    OUVRIR LA GESTION LOCALE
-                </button>
+                <h3>CONNEXION ADMIN DDRKY</h3>
+                <p>En ligne, connectez-vous avec le mot de passe ADMIN configuré dans Vercel. FDTG reste réservé à la démonstration locale.</p>
+                <form id="admin-login-form" onsubmit="loginAdmin(event)">
+                    <label for="admin-login-name">Nom</label>
+                    <input class="extra-input" id="admin-login-name" name="username"
+                           type="text" autocomplete="username" required>
+                    <label for="admin-login-code">Mot de passe / code de démonstration</label>
+                    <input class="extra-input" id="admin-login-code" name="password"
+                           type="password" autocomplete="current-password" required>
+                    <button class="extra-button blue" type="submit">
+                        OUVRIR L’ESPACE ADMIN
+                    </button>
+                </form>
             </div>
 
             <div id="admin-content" hidden>

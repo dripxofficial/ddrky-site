@@ -1,9 +1,9 @@
-# DDRKY — site local et GitHub Pages
+# DDRKY — site, Supabase et Vercel
 
-La version locale du site est composée de `index.html`, `style.css`,
-`sript.js` et des images à la racine du dossier. Elle ne nécessite aucune
-installation. Le site peut aussi être publié comme site statique avec GitHub
-Pages.
+Le site utilise `index.html`, `style.css`, `sript.js`, les images à la racine,
+les fonctions Node.js de `api/` et le schéma `supabase/schema.sql`. Vercel sert
+le site et les fonctions; Supabase conserve le catalogue, les commandes, les
+comptes, les codes Pattern et les retraits.
 
 ## Ouvrir le site
 
@@ -27,24 +27,47 @@ estimations de livraison sont calculées localement à 100 FCFA/km à vol
 d’oiseau; DDRKY doit confirmer les frais finaux. La géolocalisation nécessite
 l’autorisation du navigateur.
 
-L’espace admin et les comptes de démonstration ne sont pas sécurisés côté
-serveur. N’utilise pas cette version pour gérer de vraies commandes ou des
-informations sensibles.
+L’espace admin local utilise le nom `DDRKY` et le code `FDTG`; ces identifiants
+ne fonctionnent pas comme authentification en ligne. En production, l’ADMIN
+utilise les secrets configurés dans Vercel. Les comptes de démonstration
+locaux ne sont pas partagés avec Supabase.
 
-## Publier sur GitHub Pages
+## Préparer Supabase
 
-Le workflow `.github/workflows/pages.yml` publie le site à chaque push sur
-`main` ou `master`. Pour l’activer :
+1. Dans le nouveau projet Supabase, ouvre **SQL Editor**, colle le contenu de
+   `supabase/schema.sql` et exécute-le.
+2. Dans **Authentication → URL Configuration**, définis le **Site URL** sur
+   `https://ddrky-site.vercel.app` et ajoute
+   `https://ddrky-site.vercel.app/**` à la liste des redirections autorisées.
+   Ajoute aussi les domaines Vercel d’aperçu si tu veux y tester les
+   liens de confirmation et de réinitialisation.
+3. Configure l’envoi d’e-mails Auth dans Supabase. L’inscription en ligne
+   nécessite la confirmation de l’adresse e-mail.
 
-1. Ajoute les fichiers du site à un dépôt GitHub.
-2. Dans **Settings > Pages**, choisis **GitHub Actions** comme source de
-   déploiement si nécessaire.
-3. Consulte l’exécution du workflow dans l’onglet **Actions** pour obtenir
-   l’adresse du site.
+Ne publie jamais la clé `service_role` dans le site, GitHub ou une conversation.
+Elle est utilisée uniquement par les fonctions serveur Vercel.
 
-Le site publié reste entièrement statique : paniers, comptes et commandes
-restent enregistrés dans le navigateur du visiteur et ne sont pas transmis à
-DDRKY. Les fichiers publiés sont accessibles publiquement.
+## Déployer sur Vercel
+
+Connecte le dépôt GitHub à Vercel, garde le dossier racine comme **Root
+Directory** et choisis **Other** comme **Framework Preset**. Aucun build ni
+installation de dépendances n’est nécessaire. Ajoute les variables suivantes
+dans **Project Settings → Environment Variables** pour l’environnement
+Production (et Preview si nécessaire) :
+
+- `SUPABASE_URL` : URL du projet Supabase.
+- `SUPABASE_ANON_KEY` : clé publique `anon`/publishable du projet.
+- `SUPABASE_SERVICE_ROLE_KEY` : clé secrète service-role du projet.
+- `SITE_URL` : `https://ddrky-site.vercel.app`.
+- `ADMIN_USERNAME` : `DDRKY`.
+- `ADMIN_PASSWORD` : mot de passe ADMIN fort, unique, de 16 à 256 caractères,
+  conservé en lieu sûr.
+- `ADMIN_SESSION_SECRET` : valeur aléatoire d’au moins 32 octets.
+
+Enregistre les variables puis déclenche un nouveau déploiement. Le catalogue et
+les fonctions en ligne ne seront opérationnels qu’après exécution du schéma et
+configuration correcte de ces variables. Les paiements restent manuels par
+Orange Money ou Moov Money; DDRKY confirme les frais et le paiement.
 
 ## Fichiers
 
